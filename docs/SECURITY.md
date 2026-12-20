@@ -35,7 +35,7 @@
 - `tools/serve.mjs` 在非默认配置（例如绑定到公网地址）下的路径穿越、符号链接逃逸、Range/请求处理或响应头问题；
 - `tools/check.mjs` 的检查绕过，导致明显失效的页面或危险引用被误判为通过；
 - 仓库中意外提交的令牌、密钥、私人信息或第三方凭据；
-- `tools/make_kling_standby.py`、`tools/upscale_video.py` 处理不可信媒体时的命令注入、路径穿越或任意文件读写；
+- `tools/make_kling_standby.py`、`tools/make_standby.py` 处理不可信媒体时的命令注入、路径穿越或任意文件读写；
 - 依赖链或生成流程中可能影响贡献者/使用者设备的安全问题。
 
 以下内容通常不属于本安全流程，但仍欢迎通过普通 Issue 反馈：

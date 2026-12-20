@@ -12,7 +12,7 @@
 - 可灵 AI 生成的水下待机动态，当前发布成片整理为 144 帧 / 48 组 × 3 帧 / 6.000 秒的节拍对齐循环视频；
 - 待机视频预加载、入场自然结束后直接切换、待机循环与“减少动态效果”静态回退；
 - 零依赖 Node.js 本地静态服务器 `tools/serve.mjs` 与静态体检 `tools/check.mjs`；
-- 待机成片脚本 `tools/make_kling_standby.py`（去白底残影、3 帧节拍循环、编码与校验）与超分流水线 `tools/upscale_video.py`；
+- 待机成片脚本 `tools/make_kling_standby.py`（去白底残影、3 帧节拍循环、编码与校验）；
 - 可灵首尾帧、历代提示词、成片参数与逐帧分析证据（`kling-input/`、`exports/`、`docs/intro-water-frame-analysis.md`）；
 - 部署说明与第三方素材版权声明；
 - 开源仓库标准文档：贡献指南、行为准则、安全策略、支持说明、更新日志与第三方素材声明（统一放在 `docs/`）；
@@ -35,3 +35,4 @@
 ### Removed
 
 - 移除仓库内的 A/B 对照页 `compare/`；外部原版对照站不再随本仓库维护。
+- 移除视频超分工具 `tools/upscale_video.py` 及其单元测试、CI 与文档引用；已发布的入场与待机成片保留超分结果，不再随仓库提供超分实现。

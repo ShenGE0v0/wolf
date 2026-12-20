@@ -37,7 +37,7 @@
    预加载就绪后，先在纯白底上平滑淡出文字与进度条，再在纯白遮罩下解除页面滚动锁定并等待入场视频解码起播，最后将纯白幕布柔和溶入流动的水沫开场；既不会出现旧版文字半透明叠着人物的双重曝光，也避免生硬硬切、首帧卡顿和滚动条宽度跳动。
 
 3. **高清入场动画**
-   入场片由原版素材做 2× Real-ESRGAN 超分，保留原动画节奏和原音频。播完最后一帧不做淡入淡出，直接切到待机视频。
+   入场片是已发布的 2× 超分高清成片（Real-ESRGAN，成片已就绪，仓库不再包含超分工具），保留原动画节奏和原音频。播完最后一帧不做淡入淡出，直接切到待机视频。
 
 4. **可灵生成的待机动态**
    待机画面来自可灵 AI（Kling 4.5 Preview）的「首尾帧图生视频」：提供从入场末帧整理出的首帧、只做了轻微放大的尾帧，以及提示词，让 AI 生成约 6 秒的水下微动。正常播放时看到的人物、水纹、发丝都来自这条可灵视频，**不再叠加程序水面或焦散**。
@@ -60,19 +60,18 @@
 | `assets/dive.mp4` | 入场动画 | 3776×2144、24fps、145 帧、6.041667s；H.264 High / yuv420p、BT.709；AAC 立体声原音频 | 11.30 MiB；SHA-256 `3c2c09b7…d33185` |
 | `assets/standby.mp4` | 待机循环成片（由页面 `<video loop>` 循环播放） | 1920×1090、24fps、144 帧、6.000000s；H.264 High / yuv420p、BT.709；无音轨；faststart | 2.52 MiB；SHA-256 `3db67b45…3a17ed` |
 
-待机视频的 480p 原始样片没有放进仓库；它先经 Real-ESRGAN 2× 超分到 1696×960，再重采样到 1920×1090、清除白底鬼影并做节拍循环整理。生成用的首尾帧和提示词保存在 [`kling-input/`](kling-input/) 里，可以继续复现或继续调提示词。
+待机视频的 480p 原始样片没有放进仓库；当前成片已包含 Real-ESRGAN 2× 超分（到 1696×960）、重采样到 1920×1090、清除白底鬼影与节拍循环整理的结果。生成用的首尾帧和提示词保存在 [`kling-input/`](kling-input/) 里，可用于继续生成新样片；**视频超分工具已从仓库移除**，重新生成待机成片时请直接提供符合规格的 1080p 输入。
 
 > 144 帧 / 6.000s / 48 组×3 帧是**当前已发布成片**的实测规格。`--cadence-loop` 会根据新输入视频的帧数与检测到的保持节拍生成结果，替换素材后请以脚本的验收报告为准。
 
-> 可灵 4.5 Preview、480p 样片与 Real-ESRGAN 超分过程是作者生成时的记录；原始样片不在仓库中，AI 生成具有随机性且模型/平台条款可能变化，不能保证仅凭 `kling-input/` 位级复现当前成片。
+> 可灵 4.5 Preview、480p 样片与 Real-ESRGAN 超分过程是作者生成时的记录；原始样片与超分工具不在仓库中，AI 生成具有随机性且模型/平台条款可能变化，不能保证仅凭 `kling-input/` 位级复现当前成片。
 
 ## 本地运行
 
 | 用途 | 环境要求 |
 |---|---|
 | 运行站点与静态检查 | Node.js 18 或更高版本；**不用安装任何 npm 依赖，也没有打包步骤** |
-| 重新生成待机视频（可选） | Python 3.10+，以及 `av`、`numpy`、`opencv-python`、`imageio-ffmpeg` |
-| 超分原始样片（可选） | 单独的 Real-ESRGAN 环境、`realesrgan-ncnn-vulkan` 可执行文件与 `models` 目录；参数见 `python tools/upscale_video.py --help` |
+| 重新生成待机视频（可选） | Python 3.10+，以及 `av`、`numpy`、`opencv-python`、`imageio-ffmpeg`；输入需为 24fps、3 帧保持节拍的 1080p 成片 |
 
 启动本地预览与静态体检：
 
@@ -87,7 +86,7 @@ npm run check    # 静态体检：检查关键文件、引用、脚本语法与 
 $env:PORT=4174; $env:HOST='127.0.0.1'; npm run dev
 ```
 
-CI（`.github/workflows/check.yml`）会在每次推送到 `main` 和 PR 时自动执行 `npm run check`，并对 `tools/*.mjs` 与 `tools/*.py` 做语法检查。
+CI（`.github/workflows/check.yml`）会在每次推送到 `main` 和 PR 时自动执行 `npm run check`，并对 Node / Python 工具脚本做语法检查。
 
 ## 想改东西，从哪里下手？
 
@@ -110,7 +109,7 @@ python tools/make_kling_standby.py `
   --work-dir .upscale-work/kling/standby-build
 ```
 
-脚本会全量解码、去白底残影、按照检测到的 3 帧节拍整理循环、编码成无音轨的 1920×1090 H.264，并自动校验帧数 / 帧率 / faststart / 接缝。`--reference` 默认就是 `kling-input/first.png`（兼容含非 ASCII 字符的本地路径）；调试时可加 `--preview-out <预览文件>` 只写预览而不覆盖正式素材。编码日志写入 `<work-dir>/ffmpeg.stderr.log`，校验失败或异常退出会自动清理临时文件，不会污染 `assets/`；直接写入 `assets/standby.mp4` 时，工具会先把旧成片备份到 `<work-dir>/backup/`。编码需要可用的 FFmpeg（含 libx264），可用 `--ffmpeg` 或 `FFMPEG_BINARY` 指定。当前这条成片的源文件是 480p 样片，所以前面多了一步 Real-ESRGAN 超分；如果你生成的是同为 24fps、3 帧保持节拍的 1080p 成片，可以直接交给上面的脚本，并先检查验收报告。
+脚本会全量解码、去白底残影、按照检测到的 3 帧节拍整理循环、编码成无音轨的 1920×1090 H.264，并自动校验帧数 / 帧率 / faststart / 接缝。`--reference` 默认就是 `kling-input/first.png`（兼容含非 ASCII 字符的本地路径）；调试时可加 `--preview-out <预览文件>` 只写预览而不覆盖正式素材。编码日志写入 `<work-dir>/ffmpeg.stderr.log`，校验失败或异常退出会自动清理临时文件，不会污染 `assets/`；直接写入 `assets/standby.mp4` 时，工具会先把旧成片备份到 `<work-dir>/backup/`。编码需要可用的 FFmpeg（含 libx264），可用 `--ffmpeg` 或 `FFMPEG_BINARY` 指定。请提供 24fps、3 帧保持节拍的 1080p 成片作为 `--input`（视频超分工具已从仓库移除）；这条命令只做去残影、节拍循环、编码与验收，并请先检查验收报告。
 
 ## 目录结构
 
@@ -124,10 +123,9 @@ wolf/
 │  ├─ serve.mjs               零依赖本地静态服务器（Range / 安全路径与符号链接校验）
 │  ├─ check.mjs               静态体检（文件/引用/注释剥离/语法/#dive 与 #standby 预加载约束）
 │  ├─ make_kling_standby.py   当前待机的成片工具（去鬼影 + 节拍循环 + 验收）
-│  ├─ upscale_video.py        Real-ESRGAN 视频超分流水线
 │  └─ make_standby.py         旧 v6 程序水面方案（历史备份；默认输出到 .upscale-work/，不会覆盖 assets/standby.mp4）
 ├─ kling-input/               可灵首尾帧 + 历代提示词
-├─ exports/                   过程证据图、超分对照、入场水纹逐帧分析
+├─ exports/                   历史过程证据图、对照素材、入场水纹逐帧分析
 ├─ docs/                      专门的项目文档目录
 │  ├─ README.md               文档中心与阅读路线
 │  ├─ CONTRIBUTING.md         贡献指南与提交前验收

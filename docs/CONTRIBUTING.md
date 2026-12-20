@@ -10,7 +10,7 @@
 |---|---|
 | 页面与交互 | `index.html`、`site.css`、`site.js`：预加载、入场、待机切换、暂停/恢复、减少动态效果等 |
 | 开发与校验工具 | `tools/serve.mjs`、`tools/check.mjs` 的健壮性、可读性和边界处理 |
-| 媒体处理工具 | `tools/make_kling_standby.py`、`tools/upscale_video.py` 的算法、兼容性与文档 |
+| 媒体处理工具 | `tools/make_kling_standby.py` 的算法、兼容性与文档 |
 | 文档与示例 | README、本指南、提示词记录、分析报告和 Issue 模板 |
 | 无障碍与性能 | 键盘操作、减少动态效果、资源加载与内存占用 |
 
@@ -22,7 +22,6 @@
 |---|---|
 | 运行站点与静态体检 | Node.js 18 或更高版本；无需 `npm install` |
 | 重新生成待机视频（可选） | Python 3.10+、`av`（PyAV）、`numpy`、`opencv-python`、`imageio-ffmpeg` |
-| 超分原始样片（可选） | 可用的 Real-ESRGAN 环境与权重；见 `tools/upscale_video.py` |
 | 浏览器验证 | 支持 HTML5 视频、`fetch` 与 Blob 的现代浏览器 |
 
 ## 本地开发
@@ -84,7 +83,7 @@
 
 ## 重新生成待机视频
 
-仅当改动涉及可灵成片、超分或成片脚本时需要 Python 环境。调试时优先写入独立预览文件，不要直接覆盖 `assets/standby.mp4`：
+仅当改动涉及可灵成片或成片脚本时需要 Python 环境。调试时优先写入独立预览文件，不要直接覆盖 `assets/standby.mp4`：
 
 ```powershell
 python tools/make_kling_standby.py `
@@ -95,9 +94,9 @@ python tools/make_kling_standby.py `
   --work-dir .upscale-work/kling/standby-build
 ```
 
-确认无误后再把 `--preview-out` 换成 `--output assets/standby.mp4`。当前公开成片源是 480p 样片，先经 `tools/upscale_video.py` 做 Real-ESRGAN 2× 超分；如果输入已经是 1080p，可直接交给成片脚本。详细规格与验收项见 [README](../README.md#两段核心视频)。
+确认无误后再把 `--preview-out` 换成 `--output assets/standby.mp4`。`--input` 需为 24fps、3 帧保持节拍的 1080p 成片；视频超分工具已从仓库移除，不再提供样片超分步骤。详细规格与验收项见 [README](../README.md#两段核心视频)。
 
-生成脚本的中间结果、原始样片、超分缓存和浏览器逐帧录屏应放在被忽略的 `.upscale-work/` 中，不要提交到仓库。
+生成脚本的中间结果、原始样片和浏览器逐帧录屏应放在被忽略的 `.upscale-work/` 中，不要提交到仓库。
 
 ## 分支、提交与 Pull Request
 

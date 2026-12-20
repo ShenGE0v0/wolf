@@ -3,7 +3,7 @@ node_modules/
 npm-debug.log*
 *.log
 
-# 本地视频超分缓存与工具
+# 本地媒体生成缓存与工具
 .upscale-work/
 __pycache__/
 *.pyc

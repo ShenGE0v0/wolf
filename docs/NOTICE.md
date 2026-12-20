@@ -8,7 +8,7 @@
 
 - 主站页面与交互：`index.html`、`site.css`、`site.js`；
 - 开发与校验工具：`tools/serve.mjs`、`tools/check.mjs`；
-- 媒体处理脚本：`tools/make_kling_standby.py`、`tools/upscale_video.py`、`tools/make_standby.py`；
+- 媒体处理脚本：`tools/make_kling_standby.py`、`tools/make_standby.py`；
 - 项目文档：根目录 `README.md` 以及 `docs/` 下的 `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`SUPPORT.md`、`CHANGELOG.md`、本文件与 `intro-water-frame-analysis.md`；
 - 项目作者编写的提示词文本：`kling-input/prompt*.txt`。
 
@@ -20,7 +20,7 @@
 
 - `assets/` 下的视频、图片与图标等站点资源，包括入场视频 `assets/dive.mp4`、待机视频 `assets/standby.mp4` 及其截图素材；
 - `kling-input/` 下的首尾帧参考图（如 `first.png`、`first.jpg`、`last.png`、`last.jpg`），它们由游戏画面或游戏画面衍生的参考帧整理而来；
-- `exports/` 下的超分对照、过程证据、逐帧分析图、录屏与派生视频；
+- `exports/` 下的对照素材、过程证据、逐帧分析图、录屏与派生视频；
 - 任何由上述素材、提示词或可灵 AI 等第三方平台生成、截取、整理得到的画面、视频或音频，以及其中出现的游戏角色、名称、标志与美术表达。
 
 `kling-input/prompt*.txt` 的**文本本身**由项目作者编写，按 MIT 许可提供；但提示词中提及的游戏角色、商标与美术元素不因此获得任何授权，提示词生成的输出画面也不自动归入 MIT 范围。使用可灵 AI 或其他第三方平台时，还应遵守对应平台的服务条款与内容政策。

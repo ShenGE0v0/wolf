@@ -49,7 +49,7 @@ $env:PORT=4174; $env:HOST='127.0.0.1'; npm run dev
 
 ### 待机视频生成脚本运行失败
 
-生成脚本需要 Python 3.10+ 以及 `av`、`numpy`、`opencv-python`、`imageio-ffmpeg`，与运行纯静态站点无关。请先确认 Python 版本和依赖已安装在当前环境；超分还需要单独的 Real-ESRGAN 环境与权重。把完整的命令、输入文件信息和错误日志贴到 Issue 中会更容易定位。
+生成脚本需要 Python 3.10+ 以及 `av`、`numpy`、`opencv-python`、`imageio-ffmpeg`，与运行纯静态站点无关。请先确认 Python 版本和依赖已安装在当前环境；仓库已移除视频超分工具，请直接使用符合规格的 1080p 成片作为输入。把完整的命令、输入文件信息和错误日志贴到 Issue 中会更容易定位。
 
 ### 可以商用或重新发布素材吗？
 

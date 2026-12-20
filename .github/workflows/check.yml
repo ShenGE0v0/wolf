@@ -25,6 +25,4 @@ jobs:
       - name: Check Node tool syntax
         run: node --check tools/serve.mjs && node --check tools/check.mjs
       - name: Check Python tool syntax
-        run: python3 -m py_compile tools/make_kling_standby.py tools/upscale_video.py tools/make_standby.py
-      - name: Run cache safety unit tests
-        run: python3 -m unittest discover -s tools -p "test_*.py" -v
+        run: python3 -m py_compile tools/make_kling_standby.py tools/make_standby.py
