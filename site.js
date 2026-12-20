@@ -21,7 +21,10 @@ const MIN_PRELOAD_MS = 6000;
 const QUOTE_FADE_MS = 340;
 const VEIL_FADE_MS = 280;
 const REPLAY_HOLD_MS = 3600;
+const FAST_PRELOAD_THRESHOLD_MS = 800;
+const FAST_PRELOAD_MS = REPLAY_HOLD_MS + QUOTE_FADE_MS;
 const PRELOAD_IDLE_TIMEOUT = 30000;
+const STANDBY_PRELOAD_TIMEOUT = 30000;
 const HANDOFF_MS = 380;
 const WATCHDOG_MS = 60000;
 const WATER_INTERVAL_MS = 40;
@@ -365,11 +368,30 @@ function beginHandoff(id, reason) {
   reveal(9);
   notifyIntroEnd();
   syncVisibility();
+  upgradeStandbyWhenReady(id);
   clearTimeout(handoffTimer);
   handoffTimer = setTimeout(() => {
     handoffTimer = 0;
     finishStandby(id);
   }, HANDOFF_MS);
+}
+
+function upgradeStandbyWhenReady(id) {
+  if (reduced || standbyReady || standbyFailed) return;
+  startStandbyPreload().then((ok) => {
+    if (!ok || id !== run || reduced || topEl.dataset.standby !== 'canvas') return;
+    if (phase !== 'handoff' && phase !== 'standby') return;
+    clearTimeout(handoffTimer);
+    handoffTimer = 0;
+    if (prepareStandbyVideo(id) && startStandbyPlayback(id)) {
+      if (phase === 'handoff') {
+        setPhase('standby');
+        body.classList.remove('playing', 'boot');
+        try { v.pause(); } catch (e) {}
+      }
+      syncVisibility();
+    }
+  });
 }
 
 function finishStandby(id) {
@@ -393,6 +415,7 @@ function enterStandbyNow(id, reason) {
   cancelFrameLoop();
   clearLoadTransition();
   pendingLaunch = false;
+  if (!preloadReady) cancelActivePreload();
   try { v.pause(); } catch (e) {}
   if (reduced) {
     enterStatic(id, 'reduced');
@@ -416,14 +439,7 @@ function enterStandbyNow(id, reason) {
   reveal(9);
   notifyIntroEnd();
   syncVisibility();
-  if (!standbyReady && !standbyFailed) {
-    startStandbyPreload().then((ok) => {
-      if (!ok || id !== run || phase !== 'standby' || reduced || topEl.dataset.standby !== 'canvas') return;
-      if (prepareStandbyVideo(id) && startStandbyPlayback(id)) {
-        syncVisibility();
-      }
-    });
-  }
+  upgradeStandbyWhenReady(id);
 }
 
 function enterStatic(id, reason) {
@@ -436,6 +452,7 @@ function enterStatic(id, reason) {
   cancelFrameLoop();
   clearLoadTransition();
   pendingLaunch = false;
+  if (!preloadReady) cancelActivePreload();
   try { v.pause(); } catch (e) {}
   stopStandby();
   topEl.dataset.standby = '';
@@ -459,6 +476,9 @@ function skipIntro() {
     finishStandby(run);
     return;
   }
+  if (phase === 'boot' && !preloadReady) {
+    cancelActivePreload();
+  }
   enterStandbyNow(run, 'skip');
 }
 
@@ -479,6 +499,17 @@ let preloadStart = 0;
 let preloadUrl = '';
 let preloadBox = null;
 let introSrc = '';
+let cancelPreloadFn = null;
+
+function cancelActivePreload() {
+  if (cancelPreloadFn) {
+    const fn = cancelPreloadFn;
+    cancelPreloadFn = null;
+    preloadPromise = null;
+    preloadReady = false;
+    fn();
+  }
+}
 
 const quote = $('.quote');
 if (quote) {
@@ -559,6 +590,16 @@ async function preload() {
   }
   const ctrl = new AbortController();
   let idle = 0;
+  let cancelled = false;
+  const clearCancel = () => {
+    if (cancelPreloadFn === doCancel) cancelPreloadFn = null;
+  };
+  const doCancel = () => {
+    cancelled = true;
+    clearCancel();
+    ctrl.abort();
+  };
+  cancelPreloadFn = doCancel;
   const kick = () => {
     clearTimeout(idle);
     idle = setTimeout(() => ctrl.abort(), PRELOAD_IDLE_TIMEOUT);
@@ -587,6 +628,7 @@ async function preload() {
       blob = await resp.blob();
     }
     clearTimeout(idle);
+    clearCancel();
     bufferUI(100, 'OPENING PRELOADED · 100%');
     if (preloadUrl) URL.revokeObjectURL(preloadUrl);
     preloadUrl = URL.createObjectURL(blob);
@@ -596,6 +638,12 @@ async function preload() {
     await mediaReady();
   } catch (err) {
     clearTimeout(idle);
+    clearCancel();
+    if (cancelled) {
+      const abortErr = new Error('preload cancelled');
+      abortErr.code = 'PRELOAD_CANCELLED';
+      throw abortErr;
+    }
     bufferUI(0, 'CONNECTING OPENING · DIRECT');
     v.src = src;
     introSrc = src;
@@ -603,6 +651,7 @@ async function preload() {
     await mediaReady();
   } finally {
     clearTimeout(idle);
+    clearCancel();
   }
 }
 
@@ -610,18 +659,24 @@ function startPreload() {
   if (preloadPromise) return preloadPromise;
   preloadStart = performance.now();
   bufferUI(0, 'PRELOADING OPENING · 0%');
-  preloadPromise = preload()
+  const current = preload()
     .then(() => {
+      if (preloadPromise !== current) return;
       preloadReady = true;
       bufferUI(100, 'OPENING READY');
     })
     .catch((err) => {
-      preloadPromise = null;
-      preloadReady = false;
-      bufferUI(0, 'PRELOAD FAILED · CLICK HERE TO RETRY');
+      if (preloadPromise === current) {
+        preloadPromise = null;
+        preloadReady = false;
+        if (!err || err.code !== 'PRELOAD_CANCELLED') {
+          bufferUI(0, 'PRELOAD FAILED · CLICK HERE TO RETRY');
+        }
+      }
       throw err;
     });
-  return preloadPromise;
+  preloadPromise = current;
+  return current;
 }
 
 function onPlayStarted(id) {
@@ -770,7 +825,7 @@ function startStandbyPreload() {
     };
     standbyEl.addEventListener('loadeddata', onLoaded);
     standbyEl.addEventListener('error', onError);
-    timer = setTimeout(() => finish(false), 15000);
+    timer = setTimeout(() => finish(false), STANDBY_PRELOAD_TIMEOUT);
     standbyEl.preload = 'auto';
     standbyEl.src = src;
     standbyEl.load();
@@ -784,15 +839,13 @@ function begin() {
   arm();
   v.muted = true;
   standbyFailed = false;
-  // Fetch the intro and the Kling stand-by clip in parallel. Playback only starts once the
-  // stand-by clip is ready so the hand-off can cut straight to its first frame without a stall
-  // or falling back to the legacy canvas animation while the intro is still playing.
-  if (!reduced && !standbyReady) startStandbyPreload();
+  // Prioritize the intro video first so the stand-by clip does not compete for bandwidth
+  // or block playback start. Once the intro is ready, pre-fetch stand-by in the background
+  // during the hold + 6s intro playback window (with seamless canvas-to-video upgrade if late).
   startPreload()
-    .then(async () => {
+    .then(() => {
       if (run !== id || phase !== 'boot') return;
-      if (!reduced && !standbyReady) await startStandbyPreload();
-      if (run !== id || phase !== 'boot') return;
+      if (!reduced && !standbyReady) startStandbyPreload();
       const rest = Math.max(250, REPLAY_HOLD_MS - (performance.now() - startedAt));
       launch(id, rest);
     })
@@ -803,12 +856,15 @@ function startInitial() {
   const id = ++run;
   arm();
   v.muted = true;
-  if (!reduced && !standbyReady) startStandbyPreload();
+  // Download only the intro clip up front; kick off stand-by preload in the background as soon
+  // as the intro is ready so both clips never fight for first-screen bandwidth.
   startPreload()
-    .then(() => ((!reduced && !standbyReady) ? startStandbyPreload().then(() => true) : true))
     .then(() => {
       if (run !== id || phase !== 'boot') return;
-      const rest = Math.max(250, MIN_PRELOAD_MS - QUOTE_FADE_MS - (performance.now() - preloadStart));
+      if (!reduced && !standbyReady) startStandbyPreload();
+      const elapsed = performance.now() - preloadStart;
+      const targetHold = elapsed <= FAST_PRELOAD_THRESHOLD_MS ? FAST_PRELOAD_MS : MIN_PRELOAD_MS;
+      const rest = Math.max(250, targetHold - QUOTE_FADE_MS - elapsed);
       bufferUI(100, rest > 250 ? 'OPENING READY · STARTING SOON' : 'OPENING READY');
       clearTimeout(launchTimer);
       launchTimer = setTimeout(() => {
@@ -970,9 +1026,7 @@ if (reduced) {
   const id = ++run;
   arm({ preserveScroll: true });
   v.muted = true;
-  startPreload().catch(() => {});
   enterStandbyNow(id, 'hash');
 } else {
-  startPreload().catch(() => {});
   startInitial();
 }
