@@ -36,3 +36,4 @@
 
 - 移除仓库内的 A/B 对照页 `compare/`；外部原版对照站不再随本仓库维护。
 - 移除视频超分工具 `tools/upscale_video.py` 及其单元测试、CI 与文档引用；已发布的入场与待机成片保留超分结果，不再随仓库提供超分实现。
+- 移除旧版程序水面待机脚本 `tools/make_standby.py` 及其 CI 与文档引用，仓库仅保留当前使用的 `tools/make_kling_standby.py`。

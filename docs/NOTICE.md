@@ -8,7 +8,7 @@
 
 - 主站页面与交互：`index.html`、`site.css`、`site.js`；
 - 开发与校验工具：`tools/serve.mjs`、`tools/check.mjs`；
-- 媒体处理脚本：`tools/make_kling_standby.py`、`tools/make_standby.py`；
+- 媒体处理脚本：`tools/make_kling_standby.py`；
 - 项目文档：根目录 `README.md` 以及 `docs/` 下的 `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`SUPPORT.md`、`CHANGELOG.md`、本文件与 `intro-water-frame-analysis.md`；
 - 项目作者编写的提示词文本：`kling-input/prompt*.txt`。
 

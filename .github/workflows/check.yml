@@ -25,4 +25,4 @@ jobs:
       - name: Check Node tool syntax
         run: node --check tools/serve.mjs && node --check tools/check.mjs
       - name: Check Python tool syntax
-        run: python3 -m py_compile tools/make_kling_standby.py tools/make_standby.py
+        run: python3 -m py_compile tools/make_kling_standby.py

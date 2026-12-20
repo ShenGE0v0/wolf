@@ -122,8 +122,7 @@ wolf/
 ├─ tools/
 │  ├─ serve.mjs               零依赖本地静态服务器（Range / 安全路径与符号链接校验）
 │  ├─ check.mjs               静态体检（文件/引用/注释剥离/语法/#dive 与 #standby 预加载约束）
-│  ├─ make_kling_standby.py   当前待机的成片工具（去鬼影 + 节拍循环 + 验收）
-│  └─ make_standby.py         旧 v6 程序水面方案（历史备份；默认输出到 .upscale-work/，不会覆盖 assets/standby.mp4）
+│  └─ make_kling_standby.py   当前待机的成片工具（去鬼影 + 节拍循环 + 验收）
 ├─ kling-input/               可灵首尾帧 + 历代提示词
 ├─ exports/                   历史过程证据图、对照素材、入场水纹逐帧分析
 ├─ docs/                      专门的项目文档目录
