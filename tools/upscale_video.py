@@ -39,6 +39,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PRESETS = ("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow", "placebo")
+CACHE_MARKER_NAME = ".dive-upscale-cache.json"
+CACHE_MARKER_MAGIC = "dive-upscale-cache-v1"
+CACHE_MARKER_TOOL = "tools/upscale_video.py"
+CACHE_MARKER_VERSION = 1
 
 # libavutil enum -> ffmpeg option names (only the common tags; None = unspecified)
 COLOR_RANGE = {0: None, 1: "tv", 2: "pc"}
@@ -260,7 +264,7 @@ def inspect_frames_dir(frames_dir: Path, expected_w: int, expected_h: int) -> tu
         return None, "directory missing"
     if not frames_dir.is_dir():
         return None, "not a directory"
-    entries = sorted(frames_dir.iterdir(), key=lambda p: p.name)
+    entries = sorted((p for p in frames_dir.iterdir() if p.name != CACHE_MARKER_NAME), key=lambda p: p.name)
     if not entries:
         return None, "directory empty"
     for idx, entry in enumerate(entries, start=1):
@@ -271,10 +275,109 @@ def inspect_frames_dir(frames_dir: Path, expected_w: int, expected_h: int) -> tu
     return len(entries), None
 
 
+# --------------------------------------------------------------------------- cache ownership
+
+def write_cache_marker(directory: Path, kind: str) -> None:
+    """Mark a directory as a cache owned by this tool so it may be safely replaced later."""
+    marker = {
+        "magic": CACHE_MARKER_MAGIC,
+        "kind": kind,
+        "tool": CACHE_MARKER_TOOL,
+        "version": CACHE_MARKER_VERSION,
+    }
+    marker_path = directory / CACHE_MARKER_NAME
+    tmp_path = directory / f".{CACHE_MARKER_NAME}.tmp-{os.getpid()}"
+    payload = json.dumps(marker, ensure_ascii=False, sort_keys=True) + "\n"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            fh.write(payload)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, marker_path)
+    except BaseException:
+        try:
+            tmp_path.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def read_cache_marker(directory: Path) -> dict | None:
+    marker_path = directory / CACHE_MARKER_NAME
+    try:
+        if marker_path.is_symlink() or not marker_path.is_file() or marker_path.stat().st_size > 4096:
+            return None
+        data = json.loads(marker_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("magic") != CACHE_MARKER_MAGIC:
+        return None
+    if data.get("kind") not in ("frames", "upscaled"):
+        return None
+    if data.get("tool") != CACHE_MARKER_TOOL or data.get("version") != CACHE_MARKER_VERSION:
+        return None
+    return data
+
+
+def is_empty_dir(directory: Path) -> bool:
+    try:
+        next(directory.iterdir())
+        return False
+    except StopIteration:
+        return True
+    except OSError:
+        return False
+
+
+def ensure_cache_dir_usable(directory: Path, kind: str, flag: str) -> None:
+    """Only a new, empty, or owned cache directory may be used as a cache target."""
+    if directory.is_symlink():
+        raise PipelineError(f"{flag} must not be a symlink: {directory}")
+    if not directory.exists():
+        return
+    if not directory.is_dir():
+        raise PipelineError(f"{flag} exists but is not a directory: {directory}")
+    marker = read_cache_marker(directory)
+    if marker is not None:
+        if marker.get("kind") != kind:
+            raise PipelineError(
+                f"{flag} points to a {marker.get('kind')!r} cache, expected {kind!r}: {directory}"
+            )
+        return
+    if is_empty_dir(directory):
+        return
+    raise PipelineError(
+        f"Refusing to use a non-empty directory without the {CACHE_MARKER_NAME} ownership marker "
+        f"as {flag} cache: {directory}. Choose a new or empty directory, or remove that legacy/custom "
+        f"directory manually after confirming its contents."
+    )
+
+
+def is_within(child: Path, parent: Path) -> bool:
+    try:
+        child.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
 def swap_dir(staging: Path, target: Path) -> None:
-    """Replace target directory with staging (same parent/volume), keeping a rollback point until done."""
+    """Replace target with staging only when target is empty or carries our cache marker."""
+    if staging.is_symlink() or not staging.is_dir():
+        raise PipelineError(f"Refusing to promote invalid staging directory: {staging}")
+    staging_marker = read_cache_marker(staging)
+    if staging_marker is None or staging_marker.get("kind") != "frames":
+        raise PipelineError(f"Refusing to promote staging directory without a valid frames cache marker: {staging}")
     stale = None
+    if target.is_symlink():
+        raise PipelineError(f"Refusing to replace a symlink cache target: {target}")
     if target.exists():
+        if not target.is_dir():
+            raise PipelineError(f"Refusing to replace a non-directory cache target: {target}")
+        marker = read_cache_marker(target)
+        owned = marker is not None and marker.get("kind") == "frames"
+        if not owned and not is_empty_dir(target):
+            raise PipelineError(f"Refusing to replace unowned non-empty directory: {target}")
         stale = target.with_name(f".{target.name}.stale-{os.getpid()}-{int(time.time() * 1000)}")
         os.rename(target, stale)
     try:
@@ -578,8 +681,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--tile", type=int, default=128, help="tile size passed to ncnn -t (0 = auto, otherwise >=32; default: 128)")
     p.add_argument("--gpu", default="0", help="GPU id passed to ncnn -g, or 'auto' to let ncnn choose (default: 0)")
     p.add_argument("--work-dir", default=str(PROJECT_ROOT / ".upscale-work"), help="cache/log root (default: <project>/.upscale-work)")
-    p.add_argument("--frames-dir", default=None, help="extracted RGB PNG frames (default: <work-dir>/frames-src)")
-    p.add_argument("--upscaled-dir", default=None, help="upscaled PNG cache (default: <work-dir>/upscaled-<model>-x<scale>)")
+    p.add_argument("--frames-dir", default=None, help="extracted RGB PNG frames (default: <work-dir>/frames-src); existing non-empty dirs must carry this tool's cache marker")
+    p.add_argument("--upscaled-dir", default=None, help="upscaled PNG cache (default: <work-dir>/upscaled-<model>-x<scale>); existing non-empty dirs must carry this tool's cache marker")
     p.add_argument("--crf", type=int, default=17, help="libx264 CRF, 0-51 (default: 17)")
     p.add_argument("--preset", default="slow", choices=PRESETS, help="libx264 preset (default: slow)")
     p.add_argument("--ffmpeg", default=None, help="ffmpeg executable (default: imageio_ffmpeg bundled binary, then PATH)")
@@ -669,9 +772,22 @@ def main(argv: list[str] | None = None) -> int:
         if not models_dir.is_dir():
             raise PipelineError(f"Real-ESRGAN models directory not found: {models_dir}")
         ffmpeg = resolve_ffmpeg(args.ffmpeg)
-        for protected in (frames_dir, upscaled_dir):
-            if protected.exists() and not protected.is_dir():
-                raise PipelineError(f"Cache path exists but is not a directory: {protected}")
+        for cache_dir, kind, flag in ((frames_dir, "frames", "--frames-dir"),
+                                      (upscaled_dir, "upscaled", "--upscaled-dir")):
+            ensure_cache_dir_usable(cache_dir, kind, flag)
+            for protected, label in (
+                (PROJECT_ROOT, "the project root"),
+                (input_path, "--input"),
+                (output_path, "--output"),
+                (work_dir, "--work-dir"),
+                (log_dir, "--log-dir"),
+                (esrgan_dir, "--esrgan-dir"),
+            ):
+                if is_within(protected, cache_dir):
+                    raise PipelineError(f"{flag} must not be or contain {label}: {cache_dir}")
+        if is_within(frames_dir, upscaled_dir) or is_within(upscaled_dir, frames_dir):
+            raise PipelineError(f"--frames-dir and --upscaled-dir must be distinct, non-nested directories: "
+                                f"{frames_dir} <-> {upscaled_dir}")
         log_dir.mkdir(parents=True, exist_ok=True)
         logger = Logger(log_dir / f"pipeline_{run_id}.log")
         logger.log(f"run_id={run_id}")
@@ -751,6 +867,7 @@ def main(argv: list[str] | None = None) -> int:
                     if src_total is not None and count != src_total:
                         raise PipelineError(f"Extracted {count} frames but source declares {src_total} frames; log: {extract_log}")
                     target_frames = count
+                write_cache_marker(staging, "frames")
                 swap_dir(staging, frames_dir)
                 logger.log(f"extracted {count} RGB PNG frames in {_fmt_secs(dt)} (expected target={target_frames})")
             finally:
@@ -778,7 +895,10 @@ def main(argv: list[str] | None = None) -> int:
         if not missing:
             logger.log(f"reuse {reused_up}/{target_frames} valid upscaled frames in {upscaled_dir}; inference skipped")
         else:
+            # Re-check right before the first write: the directory may have changed since argument validation.
+            ensure_cache_dir_usable(upscaled_dir, "upscaled", "--upscaled-dir")
             upscaled_dir.mkdir(parents=True, exist_ok=True)
+            write_cache_marker(upscaled_dir, "upscaled")
             logger.log(f"upscaled cache: {reused_up} valid, {len(missing)} missing -> running ncnn on {len(missing)} frame(s)")
             stage_in = Path(tempfile.mkdtemp(prefix=f".{upscaled_dir.name}.in-", dir=str(upscaled_dir.parent)))
             stage_out = Path(tempfile.mkdtemp(prefix=f".{upscaled_dir.name}.out-", dir=str(upscaled_dir.parent)))
