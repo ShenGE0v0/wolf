@@ -4,13 +4,7 @@
 
 > 非官方、非商业的同人概念演示，与 ATLUS / SEGA 无关联，也未获其认可或背书。游戏名称、角色与美术素材版权归原权利人所有。
 
-| 入口 | 地址 | 说明 |
-|---|---|---|
-| 在线主站 | **https://1.92.82.218/dive-v2/** | 错峰预加载 → 高清入场 → 可灵待机循环 |
-| 原版对照 | https://1.92.82.218/dive/ | 外部对照版本，不随本仓库维护 |
-| 源码仓库 | https://github.com/ShenGE0v0/wolf | 静态站点源码、素材、提示词与成片脚本 |
-
-在线演示由作者自托管，地址与可用性可能变化；源码以 GitHub 仓库为准。
+- **源码仓库**：https://github.com/ShenGE0v0/wolf（克隆后执行 `npm run dev` 即可本地预览）
 
 ## 核心特性
 
@@ -102,11 +96,11 @@ wolf/
 
 ## 部署
 
-本项目为纯静态站点，服务器无需安装 Node.js 或 Python。只需将以下文件放到任意 HTTPS 静态服务器的同一目录即可：
+本项目为纯静态站点，服务器无需安装 Node.js 或 Python。只需将以下文件放到任意 HTTPS 静态服务器（如 Caddy、Nginx、GitHub Pages、Cloudflare Pages 等）的同一目录即可：
 
 - `index.html`、`site.css`、`site.js`、`assets/`
 
-作者自建演示环境采用 Caddy 将 `/dive-v2/*` 映射到 `/srv/dive-v2` 并返回 `Cache-Control: no-cache`（保留协商缓存），可作为部署参考；如需更快的公网首屏速度，建议为 `assets/` 配置对象存储或 CDN。
+建议为静态文件开启 HTTP Range 支持与协商缓存（或对带版本号的视频资源配置强缓存）；如需更快的公网首屏速度，建议为 `assets/` 配置对象存储或 CDN。
 
 ## 文档导航
 
