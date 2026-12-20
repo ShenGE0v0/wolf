@@ -10,7 +10,7 @@
 |---|---|
 | 不知道项目是什么、如何运行、如何部署 | [README](../README.md) |
 | 想提交代码、文档、素材或 PR | [贡献指南](CONTRIBUTING.md) |
-| 想知道如何重新生成待机视频 | [README · 重新生成待机循环片](../README.md#想改东西从哪里下手) 与 `tools/make_kling_standby.py --help` |
+| 想知道如何重新生成待机视频 | [README · 重新生成待机循环片](../README.md#自定义与素材替换) 与 `tools/make_kling_standby.py --help` |
 | 遇到互动或社区行为问题 | [行为准则](CODE_OF_CONDUCT.md) |
 | 发现安全漏洞 | [安全策略](SECURITY.md)（走私密渠道，不要公开细节） |
 | 想了解版本变化 | [更新日志](CHANGELOG.md) |
