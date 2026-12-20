@@ -6,6 +6,12 @@
 
 - **源码仓库**：https://github.com/ShenGE0v0/wolf（克隆后执行 `npm run dev` 即可本地预览）
 
+## 效果演示
+
+[![Underwater · PERSONA3 RELOAD 同人概念站效果演示](exports/site-demo.webp)](exports/site-demo.mp4)
+
+> 上图为内联自动播放的动图预览（960×540，WebP）；点击画面或查看 [`exports/site-demo.mp4`](exports/site-demo.mp4) 可观看 720p 24fps 高清完整录屏（涵盖水波预加载、纯白幕布转场、6 秒入场动画、可灵待机循环与整页浏览）。
+
 ## 核心特性
 
 - **错峰预加载，拒绝边下边播卡顿**：首屏优先全力下载 `assets/dive.mp4` 至内存（避免与待机视频争抢带宽）；入场就绪后立即在等待期与 6 秒入场播放窗口内后台静默预载 `assets/standby.mp4`。首次加载页至少展示约 6 秒，命中缓存或极速就绪（≤ 0.8 秒）时在水波动画结束后即转入开场（约 3.9 秒）；加载失败提供支持点击与键盘（Tab / Enter / Space）的重试入口。
@@ -84,7 +90,7 @@ wolf/
 │  ├─ check.mjs               静态体检脚本
 │  └─ make_kling_standby.py   可灵待机成片处理与验收脚本（离线可选）
 ├─ kling-input/               可灵首尾帧参考图与历代提示词
-├─ exports/                   过程证据图与入场水纹逐帧分析图
+├─ exports/                   站点演示视频/动图、过程证据图与入场水纹逐帧分析图
 ├─ docs/                      协作规范、许可声明与逐帧分析文档
 ├─ .github/                   Issue / PR 模板、CODEOWNERS 与 CI 工作流
 ├─ package.json               npm 脚本入口
