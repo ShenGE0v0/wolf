@@ -1,0 +1,21 @@
+{
+  "name": "dive-underwater",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ShenGE0v0/wolf.git"
+  },
+  "description": "Dive 水下开场 · 零依赖纯静态站点与本地开发/校验工具",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "check": "node tools/check.mjs",
+    "test": "node tools/check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

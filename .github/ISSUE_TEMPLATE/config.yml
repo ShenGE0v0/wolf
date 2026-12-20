@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞报告 / Security vulnerability
+    url: https://github.com/ShenGE0v0/wolf/security/advisories/new
+    about: 请勿在公开 Issue 中披露可直接利用的漏洞细节，请走私密报告。
+  - name: 使用帮助 / Support
+    url: https://github.com/ShenGE0v0/wolf/blob/main/docs/SUPPORT.md
+    about: 本地运行、常见问题、环境排错与提交 Issue 前需要准备的信息。
+  - name: 贡献指南 / Contributing
+    url: https://github.com/ShenGE0v0/wolf/blob/main/docs/CONTRIBUTING.md
+    about: 提交代码、文档、素材或 Pull Request 前请先阅读。

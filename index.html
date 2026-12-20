@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>PERSONA3 RELOAD · Underwater / Fan Concept</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="boot">
+
+<main>
+  <section id="top">
+    <div class="scene">
+      <img id="still" src="assets/168.jpg" alt="">
+      <canvas id="blue" aria-hidden="true"></canvas>
+      <video muted playsinline preload="none" id="dive" data-src="assets/dive.mp4"></video>
+      <video id="standby" muted loop playsinline preload="none" data-src="assets/standby.mp4" aria-hidden="true"></video>
+    </div>
+    <canvas id="foam" aria-hidden="true"></canvas>
+    <h1 aria-label="Persona 3 Reload">
+      <svg viewBox="0 0 304 211" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M18 112V19H34V2H134V19H151V61H134V76H40V112ZM40 22V56H129V22ZM161 2H271V18H288V49H275V63H288V96H270V112H160V92H267V67H191V47H267V22H161Z"/>
+        <g font-family="Arial,sans-serif" font-weight="900">
+          <text x="0" y="151" font-size="38" textLength="302" lengthAdjust="spacingAndGlyphs">PERSONA3</text>
+          <path d="M1 161H98L111 175V207H14L1 194Z"/>
+          <text x="115" y="207" font-size="63" textLength="183" lengthAdjust="spacingAndGlyphs">RELOAD</text>
+        </g>
+      </svg>
+    </h1>
+    <div class="sale"><span>PERSONA3 RELOAD</span><span>NOW ON SALE</span></div>
+    <header>
+      <button type="button" id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+      <nav>
+        <button type="button" data-info="features">Features</button>
+        <button type="button" data-info="system">Game System</button>
+        <a href="#character">Character</a>
+        <a href="#dlc">DLC</a>
+        <a href="https://p3re.jp/en/expansion/" target="_blank" rel="noopener">Expansion Pass</a>
+        <a href="https://p-ch.jp/news/titles/p3r/" target="_blank" rel="noopener">NEWS</a>
+        <details>
+          <summary>EN ▾</summary>
+          <div class="lang-menu">
+            <a href="https://p3re.jp/">JA</a>
+            <a href="https://asia.sega.com/p3r/cn/">简中</a>
+            <a href="https://asia.sega.com/p3r/cht/">繁中</a>
+          </div>
+        </details>
+      </nav>
+    </header>
+    <a id="scroll" href="#pv">SCROLL</a>
+    <div id="load">
+      <div class="quote">
+        <strong>Memento Mori</strong>
+        <p>Remember, You Will Die.<br>Time never waits.<br>It delivers all equally to the same end.</p>
+      </div>
+      <div id="wave"></div>
+    </div>
+  </section>
+
+  <button type="button" id="pv"><span>PLAY TRAILER　⟶</span></button>
+
+  <section class="lineup">
+    <div>
+      <small>PERSONA3 RELOAD</small>
+      <h2>NOW ON SALE</h2>
+    </div>
+    <a href="https://p3re.jp/en/" target="_blank" rel="noopener">Official website　↗</a>
+  </section>
+
+  <section id="dlc">
+    <h2>DLC</h2>
+    <div>
+      <p>Explore new costumes, battle music and additional Personas.</p>
+      <a href="https://p3re.jp/en/dlc/" target="_blank" rel="noopener">View all DLC　↗</a>
+    </div>
+  </section>
+
+  <section id="story">
+    <div class="still"></div>
+    <article>
+      <h2>Introduction</h2>
+      <p>At midnight, the streets fall silent. A hidden hour begins between one day and the next.</p>
+      <p>On Tatsumi Port Island, a transfer student discovers the power of Persona and joins S.E.E.S. to uncover the secret of the Dark Hour.</p>
+      <button type="button" data-info="features">Features　＋</button>
+      <button type="button" data-info="system">Game System　＋</button>
+    </article>
+  </section>
+
+  <section id="character">
+    <div class="portrait"></div>
+    <article>
+      <small>ORIGINAL CHARACTER　/　01</small>
+      <h2>Character</h2>
+      <h3>狼　 /　 WOLF</h3>
+      <p>Blue hair dissolves into the water. A black ribbon drifts past her cheek. She opens her eyes.</p>
+      <button type="button" id="replay">↻　Replay opening</button>
+    </article>
+  </section>
+</main>
+
+<footer>
+  PERSONA3 RELOAD　 /　 UNOFFICIAL FAN CONCEPT
+  <a href="#top">PAGE TOP　↑</a>
+</footer>
+
+<dialog id="popup" aria-label="Details">
+  <button type="button" id="close" aria-label="Close">×</button>
+  <div id="content"></div>
+</dialog>
+
+<script src="site.js"></script>
+</body>
+</html>

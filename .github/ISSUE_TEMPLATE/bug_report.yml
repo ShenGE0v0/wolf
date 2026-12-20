@@ -1,0 +1,81 @@
+name: Bug 报告
+description: 报告可复现的页面、脚本、工具或文档问题
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请先搜索现有 Issues，并不要在日志中粘贴 Cookie、Token、密钥或私人信息。
+        安全漏洞请勿公开提交，请按 [SECURITY.md](https://github.com/ShenGE0v0/wolf/blob/main/docs/SECURITY.md) 私密报告。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 用一两句话说明发生了什么。
+      placeholder: 例如：入场结束后切到待机时出现空白帧……
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及范围
+      options:
+        - 页面 / 加载 / 入场
+        - 入场 → 待机 / 待机循环
+        - 页面交互 / 弹窗 / 响应式 / 无障碍
+        - 本地服务器或静态检查
+        - 媒体生成 / 超分脚本
+        - 文档或仓库配置
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请给出最小且可重复的操作步骤。
+      placeholder: |
+        1. 运行 npm run dev
+        2. 打开 http://127.0.0.1:4173/
+        3. ……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 如果可能，请附上截图、录屏或控制台报错。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 环境信息
+      description: 操作系统、浏览器版本、Node.js / Python 版本，以及提交哈希或版本号。
+      placeholder: Windows 11 · Chrome 140 · Node.js 22 · main@0efcd0b
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 日志、网络请求状态、已尝试的排查或其他上下文（可选）。
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issues，确认这不是重复报告
+          required: true
+        - label: 我已阅读贡献指南与支持说明
+          required: true
+        - label: 我已移除日志中的敏感信息，且未在公开 Issue 中披露安全漏洞细节
+          required: true
