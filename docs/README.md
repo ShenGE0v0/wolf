@@ -11,12 +11,14 @@
 3. [第三方素材与许可声明](NOTICE.md)：哪些内容属于 MIT、哪些属于第三方游戏素材或 AI 输出；
 4. 需要提交问题时看 [支持说明](SUPPORT.md)，参与社区互动前看 [行为准则](CODE_OF_CONDUCT.md)；
 5. 发现安全问题时按 [安全策略](SECURITY.md) 私密报告，不要公开提交利用细节。
+6. 接手维护或排查现状时看 [交接文档](HANDOFF.md)：当前架构、命令、最近变更与已知问题。
 
 ## 文档索引
 
 | 文档 | 内容 |
 |---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南：零依赖开发、跨平台命令、验收矩阵、媒体生成预览、分支/提交与 PR 规范 |
+| [HANDOFF.md](HANDOFF.md) | 交接文档：当前基线、架构与数据流、常用命令、最近提交时间线、已知问题/待办与交付检查清单 |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | 社区行为准则、适用范围、举报方式与处理分级 |
 | [SECURITY.md](SECURITY.md) | 支持版本、私密漏洞报告渠道、安全研究范围与响应原则 |
 | [SUPPORT.md](SUPPORT.md) | 常见问题、环境排错、提问模板与支持边界 |

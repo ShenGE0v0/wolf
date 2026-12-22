@@ -113,6 +113,7 @@ wolf/
 | 文档 | 内容 |
 |---|---|
 | [docs/README.md](docs/README.md) | 文档中心索引与阅读路线 |
+| [HANDOFF.md](docs/HANDOFF.md) | 项目交接文档：当前架构、常用命令、近期变更、已知问题与待办 |
 | [CONTRIBUTING.md](docs/CONTRIBUTING.md) | 贡献指南、手工验收矩阵、提交与 PR 规范 |
 | [SUPPORT.md](docs/SUPPORT.md) | 常见问题、排错步骤与提报模板 |
 | [CHANGELOG.md](docs/CHANGELOG.md) | 版本变更记录 |
